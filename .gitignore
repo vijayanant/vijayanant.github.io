@@ -1,5 +1,4 @@
 node_modules
-.git
-Dockerfile
-.dockerignore
+_site
+public/
 .DS_Store
