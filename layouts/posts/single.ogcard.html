@@ -1,4 +1,6 @@
-{{- if .Params.featured_image -}}
+{{- $featured := false -}}
+{{- with .Params.featured_image -}}{{- $featured = $.Resources.GetMatch . -}}{{- end -}}
+{{- if $featured -}}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -104,7 +106,6 @@
 </style>
 </head>
 <body>
-{{- $featured := $.Resources.GetMatch .Params.featured_image -}}
 {{- $pillar := "SYSTEMS & ARCHITECTURE" -}}
 {{- with .Params.pillar -}}
   {{- if eq (lower .) "system" -}}{{- $pillar = "SYSTEMS ARCHITECTURE" -}}

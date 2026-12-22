@@ -5,11 +5,11 @@
     {{ .Inner | markdownify }}
 </div>
 {{ else if eq $type "block" }}
-<div class="blockquote">
+<blockquote class="blockquote">
     {{ .Inner | markdownify }}
-</div>
+</blockquote>
 {{ else }}
-<div class="quote-box {{ $type }}">
+<blockquote class="quote-box {{ $type }}">
     {{ .Inner | markdownify }}
-</div>
+</blockquote>
 {{ end }}
