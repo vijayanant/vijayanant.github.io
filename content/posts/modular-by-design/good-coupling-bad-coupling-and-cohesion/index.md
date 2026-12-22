@@ -34,8 +34,8 @@ system. These metrics are fundamental to building systems that are truly
 This struggle between coupling and cohesion is the "Red Thread" that runs
 through the [**History of Modularity**]({{< ref "/posts/modular-by-design/modularity-through-the-ages" >}}).
 To master it, we must move beyond abstract definitions and look at how these
-forces manifest in our code—specifically through the structure of our
-[**Directories and Diagrams**]({{< ref "/posts/codifying-your-architecture/the-blueprint" >}}).
+forces manifest in our code—specifically by
+[**Locking the Boundary**]({{< ref "/posts/codifying-your-architecture/locking-the-boundary" >}}) around our subsystems.
 
 ## **The Good: Loose Coupling and High Cohesion**
 

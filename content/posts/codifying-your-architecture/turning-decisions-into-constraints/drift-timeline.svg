@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="100%" height="auto">
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .panel { fill: #161b22; stroke: #30363d; stroke-width: 1; rx: 6; }
+      .node { fill: #0d1117; stroke: #30363d; stroke-width: 1.25; rx: 4; }
+      .node-break { fill: #1c1215; stroke: #da3633; stroke-width: 1.25; rx: 4; }
+      .node-lock { fill: #0f1d18; stroke: #2ea043; stroke-width: 1.25; rx: 4; }
+      .title { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 600; fill: #e6edf3; letter-spacing: 0.02em; }
+      .label { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 12px; font-weight: 500; fill: #e6edf3; }
+      .sub { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #8b949e; }
+      .sub-ok { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; fill: #3fb950; }
+      .sub-err { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; fill: #f85149; }
+      .track-label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; fill: #8b949e; text-transform: uppercase; letter-spacing: 0.06em; }
+      .arrow { stroke: #6e7681; stroke-width: 1.5; fill: none; }
+      .arrow-err { stroke: #da3633; stroke-width: 1.5; fill: none; }
+      .arrow-ok { stroke: #2ea043; stroke-width: 1.5; fill: none; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#6e7681"/>
+    </marker>
+    <marker id="arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#da3633"/>
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2ea043"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="880" height="340" rx="8"/>
+
+  <!-- Top Track: Passive Architecture -->
+  <rect class="panel" x="24" y="22" width="832" height="140"/>
+  <text class="track-label" x="42" y="46">PASSIVE (ADR / PROSE ONLY)</text>
+
+  <rect class="node" x="42" y="64" width="160" height="66"/>
+  <text class="label" x="56" y="88">Week 0: ADR Merged</text>
+  <text class="sub" x="56" y="106">No clock in core</text>
+  <text class="sub-ok" x="56" y="121">CI: green</text>
+
+  <line class="arrow" x1="202" y1="97" x2="246" y2="97" marker-end="url(#arr)"/>
+
+  <rect class="node" x="250" y="64" width="174" height="66"/>
+  <text class="label" x="264" y="88">Month 2: Incident Fix</text>
+  <text class="sub" x="264" y="106">Instant.now() added</text>
+  <text class="sub-ok" x="264" y="121">CI: green (tests pass)</text>
+
+  <line class="arrow" x1="424" y1="97" x2="468" y2="97" marker-end="url(#arr)"/>
+
+  <rect class="node" x="472" y="64" width="174" height="66"/>
+  <text class="label" x="486" y="88">Month 4: Copy-Paste</text>
+  <text class="sub" x="486" y="106">Pattern spreads silently</text>
+  <text class="sub-ok" x="486" y="121">CI: green (tests pass)</text>
+
+  <line class="arrow-err" x1="646" y1="97" x2="690" y2="97" marker-end="url(#arr-err)"/>
+
+  <rect class="node-break" x="694" y="64" width="144" height="66"/>
+  <text class="label" x="708" y="88">Month 6: Drift</text>
+  <text class="sub" x="708" y="106">Determinism broken</text>
+  <text class="sub-err" x="708" y="121">Cost: full rewrite</text>
+
+  <!-- Bottom Track: Codified Architecture -->
+  <rect class="panel" x="24" y="180" width="832" height="138"/>
+  <text class="track-label" x="42" y="204">CODIFIED (MACHINE CONSTRAINT)</text>
+
+  <rect class="node" x="42" y="220" width="160" height="66"/>
+  <text class="label" x="56" y="244">Week 0: Gate Added</text>
+  <text class="sub" x="56" y="262">Clock banned in core</text>
+  <text class="sub-ok" x="56" y="277">CI: enforced</text>
+
+  <line class="arrow" x1="202" y1="253" x2="246" y2="253" marker-end="url(#arr)"/>
+
+  <rect class="node-break" x="250" y="220" width="210" height="66"/>
+  <text class="label" x="264" y="244">Month 2: Incident Fix</text>
+  <text class="sub" x="264" y="262">Instant.now() blocked</text>
+  <text class="sub-err" x="264" y="277">CI: FAILED before merge</text>
+
+  <line class="arrow-ok" x1="460" y1="253" x2="508" y2="253" marker-end="url(#arr-ok)"/>
+
+  <rect class="node-lock" x="512" y="220" width="326" height="66"/>
+  <text class="label" x="526" y="244">Time Passed In Explicitly</text>
+  <text class="sub" x="526" y="262">Hotfix ships with zero architectural drift</text>
+  <text class="sub-ok" x="526" y="277">Invariant intact at Month 6</text>
+</svg>

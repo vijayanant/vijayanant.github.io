@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" width="100%" height="auto">
+  <defs>
+    <style>
+      .canvas { fill: #fafafa; stroke: #e2e8f0; stroke-width: 1; rx: 6; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 1.5; rx: 4; }
+      .box-muted { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.25; rx: 4; }
+      .lbl { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; fill: #0f172a; text-anchor: middle; }
+      .lbl-muted { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; fill: #94a3b8; text-anchor: middle; }
+      .note-red { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 600; fill: #dc2626; }
+      .arr { stroke: #475569; stroke-width: 1.5; fill: none; }
+      .arr-muted { stroke: #cbd5e1; stroke-width: 1.25; fill: none; }
+      .arr-red { stroke: #dc2626; stroke-width: 1.75; fill: none; }
+    </style>
+    <marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="m-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#cbd5e1"/>
+    </marker>
+    <marker id="m-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect class="canvas" width="820" height="420"/>
+
+  <!-- Row 1 (irrelevant context, grayed out) -->
+  <rect class="box-muted" x="140" y="28" width="120" height="38"/>
+  <text class="lbl-muted" x="200" y="52">client_api</text>
+
+  <rect class="box-muted" x="520" y="28" width="120" height="38"/>
+  <text class="lbl-muted" x="580" y="52">auth</text>
+
+  <!-- Row 2 (irrelevant context, grayed out) -->
+  <rect class="box-muted" x="140" y="106" width="120" height="38"/>
+  <text class="lbl-muted" x="200" y="130">sql_parser</text>
+
+  <rect class="box-muted" x="450" y="106" width="120" height="38"/>
+  <text class="lbl-muted" x="510" y="130">executor</text>
+
+  <!-- Row 3 (relevant) -->
+  <rect class="box" x="295" y="188" width="120" height="38"/>
+  <text class="lbl" x="355" y="212">planner</text>
+
+  <rect class="box" x="540" y="188" width="120" height="38"/>
+  <text class="lbl" x="600" y="212">storage</text>
+
+  <!-- Row 4 -->
+  <rect class="box" x="140" y="274" width="120" height="38"/>
+  <text class="lbl" x="200" y="298">common</text>
+
+  <rect class="box" x="480" y="274" width="120" height="38"/>
+  <text class="lbl" x="540" y="298">s3_sdk</text>
+
+  <rect class="box-muted" x="630" y="274" width="120" height="38"/>
+  <text class="lbl-muted" x="690" y="298">disk_wal</text>
+
+  <!-- Row 5 (relevant) -->
+  <rect class="box" x="140" y="352" width="120" height="38"/>
+  <text class="lbl" x="200" y="376">metrics</text>
+
+  <rect class="box" x="320" y="352" width="130" height="38"/>
+  <text class="lbl" x="385" y="376">http_client</text>
+
+  <!-- Grayed-out context edges -->
+  <line class="arr-muted" x1="200" y1="66" x2="200" y2="100" marker-end="url(#m-muted)"/>
+  <line class="arr-muted" x1="260" y1="54" x2="480" y2="102" marker-end="url(#m-muted)"/>
+  <line class="arr-muted" x1="580" y1="66" x2="535" y2="102" marker-end="url(#m-muted)"/>
+  <line class="arr-muted" x1="230" y1="144" x2="325" y2="184" marker-end="url(#m-muted)"/>
+  <line class="arr-muted" x1="485" y1="144" x2="385" y2="184" marker-end="url(#m-muted)"/>
+  <line class="arr-muted" x1="535" y1="144" x2="585" y2="184" marker-end="url(#m-muted)"/>
+  <line class="arr-muted" x1="200" y1="144" x2="200" y2="268" marker-end="url(#m-muted)"/>
+  <line class="arr-muted" x1="620" y1="226" x2="675" y2="268" marker-end="url(#m-muted)"/>
+
+  <!-- Relevant normal edges -->
+  <line class="arr" x1="580" y1="226" x2="550" y2="268" marker-end="url(#m)"/>
+  <line class="arr" x1="325" y1="226" x2="230" y2="270" marker-end="url(#m)"/>
+  <line class="arr" x1="540" y1="222" x2="266" y2="288" marker-end="url(#m)"/>
+  <line class="arr" x1="200" y1="312" x2="200" y2="346" marker-end="url(#m)"/>
+
+  <!-- Problematic edges (red) -->
+  <line class="arr-red" x1="415" y1="199" x2="534" y2="199" marker-end="url(#m-red)"/>
+  <line class="arr-red" x1="540" y1="217" x2="421" y2="217" marker-end="url(#m-red)"/>
+  <text class="note-red" x="478" y="236" text-anchor="middle">imports FilterExpr (cycle)</text>
+
+  <line class="arr-red" x1="260" y1="371" x2="314" y2="371" marker-end="url(#m-red)"/>
+  <text class="note-red" x="466" y="375">3-hop leak into planner</text>
+</svg>
