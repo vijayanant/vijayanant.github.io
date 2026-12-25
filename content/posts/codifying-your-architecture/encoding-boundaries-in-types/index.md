@@ -1,19 +1,27 @@
 ---
-title: "Making Leaks Unrepresentable"
-seo_title: "Making Architectural Leaks Unrepresentable with Type Systems"
-slug: "making-leaks-unrepresentable"
+title: "Encoding Boundaries in Types"
+seo_title: "Encoding Architectural Boundaries in Type Systems"
+slug: "encoding-boundaries-in-types"
 subtitle: "Using Capabilities, Restricted Types, and Wrapper Boundaries When Dependency Arrows Are Already Clean"
 date: 2026-02-22
-draft: true
+draft: false
 series: ["Codifying Your Architecture"]
 series_order: 4
 categories: ["Software Architecture"]
-tags: ["enforceable-architecture", "type-systems", "capabilities", "typestate", "invariants", "rust"]
-description: "When module boundaries and dependency graphs are already clean, leaky signatures still let architectural invariants break. Here is how to make those leaks unrepresentable in types, and where to stop before types become accidental load-bearing walls."
+tags: ["enforceable-architecture", "type-systems", "capabilities", "typestate", "invariants", "rust", "java"]
+description: "Clean dependency graphs still leak through public signatures. Use capabilities, restricted types, and wrappers to enforce boundaries, and know when to stop."
+featured_image: "featured.jpg"
 pillar: craft
 pillar_role: supporting
 level: "Intermediate"
 ---
+
+{{< figure
+    src="featured.jpg" alt="Close-up of tightly fitted raw wooden blocks, triangles, and turned pillars interlocking edge to edge"
+    caption="Photo by [Martin Woortman](https://unsplash.com/@martfoto1?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText) on [Unsplash](https://unsplash.com/photos/a-close-up-of-a-wooden-structure-made-of-wood-S_O933SHdhs?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText)"
+    lazy="false"
+    width=800
+>}}
 
 Our query engine's core decisions look well protected on paper. We codified keeping `storage`'s disk format replaceable behind [module visibility]({{< ref "/posts/codifying-your-architecture/locking-the-boundary" >}}), and keeping `planner` independent of storage and network code through [dependency-graph checks]({{< ref "/posts/codifying-your-architecture/enforcing-the-dependency-graph" >}}), with zero cycles in CI.
 
@@ -189,7 +197,9 @@ With that split, `planner` can't call `write_rows()` or `drop_table()` because `
 
 One thing I've learned to double-check is keeping `ResolvedPlan`'s constructor private to the resolver module or package. Once any caller can construct a `ResolvedPlan` directly, we're right back to trusting everyone to call `resolve()` first. In Java, marking the class `final` and keeping the constructor package-private stops subclasses and outside packages from forging one.
 
-Even when the compiler enforces all of this cleanly, [typestate](https://cliffle.com/blog/rust-typestate/) isn't free. If you want to see how far compile-time encoding can go on ASTs and domain values, I have written before about using [GADTs]({{< ref "/posts/gadts-to-eliminate-runtime-checks" >}}) and [dependent types]({{< ref "/posts/dependent-types-and-runtime-checks" >}}) to eliminate runtime checks altogether. In a large systems codebase, though, you quickly run into an ergonomic trade-off: the moment you try to put mixed-phase objects in one queue, or thread them through shared traits, rigid phase types start fighting you.
+Even when the compiler enforces all of this cleanly, [typestate](https://cliffle.com/blog/rust-typestate/) isn't free. (I've explored how far compile-time encoding can go before with [GADTs]({{< ref "/posts/gadts-to-eliminate-runtime-checks" >}}) and [dependent types]({{< ref "/posts/dependent-types-and-runtime-checks" >}}).)
+
+In a large codebase, the ergonomic tax shows up fast. The moment you try to put mixed-phase objects in one queue, or thread them through shared traits, rigid phase types start fighting you.
 
 {{< note type="log" title="Log · Akshara: Where We Paid the Type Tax, and Where We Stopped" >}}
 Akshara pays the type tax where key misuse is catastrophic. [`Lockbox::create` and `Lockbox::open`]({{< ref "/posts/exploring-the-sovereign-web/privacy-at-rest" >}}) require `&EncryptionPublicKey` and `&EncryptionSecretKey`, so passing a `SigningPublicKey` or `SigningSecretKey` fails to compile.
@@ -201,7 +211,9 @@ At the same time, Akshara deliberately stopped short of encoding *every* authori
 
 In practice, `storage` ends up with multiple backends: `DiskStore`, `S3Store`, and a `MemoryStore` for tests. Once replication or integrity checks depend on identical bytes regardless of where a record lives, any drift between backends becomes a real headache.
 
-When `StorageBackend` asks every adapter to implement `put_record(id, Record)` directly, each backend ends up owning serialization and validation. At first they look identical. Then `DiskStore` adds a custom header, `S3Store` serializes fields in a different order, and `MemoryStore` skips serialization altogether and drops the struct into a map. Tests stay green against `MemoryStore` while `DiskStore` and `S3Store` quietly write different bytes for the same record.
+When `StorageBackend` asks every adapter to implement `put_record(id, Record)` directly, each backend ends up owning serialization and validation. At first they look identical. Then `DiskStore` adds a custom header, `S3Store` serializes fields in a different order, and `MemoryStore` skips serialization altogether and drops the struct into a map.
+
+Tests stay green against `MemoryStore` while `DiskStore` and `S3Store` quietly write different bytes for the same record.
 
 Putting `put_record` as a default method on `StorageBackend` gets us halfway there, until a well-meaning PR overrides `put_record` in `S3Store` to skip a buffer copy and the drift sneaks back in. Splitting the adapter interface from the domain wrapper closes that gap:
 
