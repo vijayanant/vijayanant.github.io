@@ -3363,10 +3363,7 @@ a:hover {
 
 /* Archive Bridge Footnote */
 .explore-archive-bridge {
-    text-align: center;
-    margin-top: 5rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border-color);
+    margin-top: 1rem;
 }
 
 .bridge-text {
