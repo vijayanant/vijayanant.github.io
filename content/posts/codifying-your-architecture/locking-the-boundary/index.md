@@ -16,7 +16,7 @@ description: "How to keep swappable subsystems sealed using compiler visibility,
 featured_image: "featured.jpg"
 pillar: craft
 pillar_role: deep_dive
-level: "Advanced"
+level: "Intermediate"
 ---
 
 {{< figure

@@ -12,8 +12,8 @@ tags: ["enforceable-architecture", "type-systems", "capabilities", "typestate", 
 description: "Clean dependency graphs still leak through public signatures. Use capabilities, restricted types, and wrappers to enforce boundaries, and know when to stop."
 featured_image: "featured.jpg"
 pillar: craft
-pillar_role: supporting
-level: "Intermediate"
+pillar_role: deep_dive
+level: "Advanced"
 ---
 
 {{< figure
