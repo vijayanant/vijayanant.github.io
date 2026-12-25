@@ -66,18 +66,6 @@ pub(crate) mod buffer;
 pub use api::{PageHandle, StorageEngine};
 ```
 {{< /tab >}}
-{{< tab "Go" >}}
-```text
-query-engine/
-├── storage/
-│   ├── api.go                # Public storage contract
-│   └── internal/
-│       └── wal/
-│           └── segment.go    # Callable by `storage`, rejected in `planner`
-└── planner/
-    └── optimizer.go          # Compile error: use of internal package not allowed
-```
-{{< /tab >}}
 {{< tab "Java (JPMS)" >}}
 ```java
 // storage/src/main/java/module-info.java
@@ -114,6 +102,8 @@ pub struct PageHandle(u64);
 module Storage.Api
   ( PageHandle
   ) where
+
+import Data.Word (Word64)
 
 newtype PageHandle = PageHandle Word64
   deriving (Eq, Show)
@@ -157,7 +147,7 @@ In Rust, trait implementations cannot be marked `pub(crate)`; they are always pu
 
 ### Polite Conventions
 
-In languages without compiler-enforced module privacy, teams often mistake a polite sign for a lock. Python's `__all__` only controls `from storage import *`, and TypeScript barrel files (`index.ts`) don't hide underlying files on disk. An IDE auto-import will happily bypass the barrel and pull the internal file straight in:
+In languages without compiler-enforced module privacy, teams often mistake a polite sign for a lock. Python's `__all__` only controls `from storage import *` and doesn't hide underlying files on disk. An IDE auto-import will happily bypass it and pull the internal file straight in:
 
 ```python
 # storage/__init__.py
@@ -167,20 +157,9 @@ __all__ = ["PageHandle", "StorageEngine"]
 from storage.wal.segment import raw_append
 ```
 
-When the language won't enforce a swap boundary, we move the lock up to the **build graph or package edge**. In Node/TypeScript, an explicit `exports` map turns unexported subpaths into module-resolution failures; in Haskell (Cabal) or Rust (Cargo workspaces), only `exposed-modules` or crate-root items cross the package line:
+When the language won't enforce a swap boundary, we move the lock up to the **build graph or package edge**. In Haskell (Cabal) or Rust (Cargo workspaces), only `exposed-modules` or crate-root items cross the package line:
 
 {{< tabs >}}
-{{< tab "Node / TypeScript" >}}
-```json
-// packages/storage/package.json
-{
-  "name": "@engine/storage",
-  "exports": {
-    ".": "./dist/index.js"
-  }
-}
-```
-{{< /tab >}}
 {{< tab "Haskell (Cabal)" >}}
 ```cabal
 library
@@ -220,18 +199,6 @@ mod tests {
 }
 ```
 {{< /tab >}}
-{{< tab "Go" >}}
-```go
-// storage/wal_test.go
-// Same package name (`storage`): tests internal invariants directly,
-// while `package storage_test` files verify only the exported contract.
-package storage
-
-import "testing"
-
-func TestWalChecksum(t *testing.T) { /* ... */ }
-```
-{{< /tab >}}
 {{< tab "Java" >}}
 ```java
 // src/test/java/com/engine/storage/api/PageHandleTest.java
@@ -256,10 +223,10 @@ So `aadhaara` gates `pub mod test_utils;` behind `#[cfg(any(test, feature = "tes
 
 | Architectural Invariant Codified | Mechanism | What It Still Leaves Open |
 | :--- | :--- | :--- |
-| Internal sub-modules can collaborate without becoming part of the public surface. | **Scoped visibility** (`pub(crate)`, `internal/`, JPMS) | Cycles between public APIs across subsystems. |
+| Internal sub-modules can collaborate without becoming part of the public surface. | **Scoped visibility** (`pub(crate)`, JPMS) | Cycles between public APIs across subsystems. |
 | Callers can pass domain handles without coupling to their underlying representation. | **Opaque handles** (private fields, unexported constructors) | Behavioral or temporal assumptions in public methods. |
-| Subsystem boundaries fail at resolution or build time even in permissive languages. | **Build-graph locks** (`exports`, Cabal, Cargo crates) | Shared external state (DB tables, caches, event buses). |
-| Test verification never widens the production contract. | **Scoped test access** (`#[cfg(test)]`, `_test`, mirror packages) | Cross-subsystem integration and contract drift. |
+| Subsystem boundaries fail at resolution or build time even in permissive languages. | **Build-graph locks** (Cabal `exposed-modules`, Cargo crates) | Shared external state (DB tables, caches, event buses). |
+| Test verification never widens the production contract. | **Scoped test access** (`#[cfg(test)]`, mirror packages) | Cross-subsystem integration and contract drift. |
 
 ## Where Local Scope Stops
 
@@ -267,7 +234,7 @@ Protecting a subsystem's internals with visibility and scope control is one of t
 
 It still leaves two hard blind spots.
 
-Visibility is **local, not topological**. Sealing `storage`'s internals stops `planner` from touching raw WAL offsets or buffer pools, but it says nothing about which way *public* dependencies are allowed to point. Nothing in `pub(crate)` or `package.json` `exports` stops an internal sub-module from forming a cycle, or stops two "well-encapsulated" subsystems from importing each other's public APIs into a tangled knot.
+Visibility is **local, not topological**. Sealing `storage`'s internals stops `planner` from touching raw WAL offsets or buffer pools, but it says nothing about which way *public* dependencies are allowed to point. Nothing in `pub(crate)` or Cabal `exposed-modules` stops an internal sub-module from forming a cycle, or stops two "well-encapsulated" subsystems from importing each other's public APIs into a tangled knot.
 
 Visibility also governs **symbols, not behavior or data semantics**. If a public method exposes a leaky abstraction or assumes synchronous execution across a boundary that needs to stay asynchronous, the architecture can still rot while every private symbol stays locked.
 

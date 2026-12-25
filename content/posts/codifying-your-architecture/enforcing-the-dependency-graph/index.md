@@ -79,7 +79,7 @@ To enforce those three rules in CI, we have to match the check to the granularit
 - **Independent modifiability** calls for module-graph rules, policing imports *inside* a single service or repository to catch cycles and forbidden edges between internal modules or packages.
 
 {{< note type="info" title="Wait: Doesn't My Compiler Already Ban Cycles?" >}}
-Some toolchains (like Go packages or separate Rust crates) do reject direct package-level cycles at compile time. Most don't: inside the same crate, Java module, TypeScript app, or Python package, modules can form cycles freely, and almost **no** compiler blocks a one-way transitive pull (`planner -> storage -> s3_sdk`). In our query engine, the main build compiled cleanly the whole time; we only stumbled onto the problem when we tried to test `planner` without `s3_sdk`.
+Some toolchains (like separate Rust crates or Go packages) do reject direct package-level cycles at compile time. Most don't: inside the same crate, Java module, or Python package, modules can form cycles freely, and almost **no** compiler blocks a one-way transitive pull (`planner -> storage -> s3_sdk`). In our query engine, the main build compiled cleanly the whole time; we only stumbled onto the problem when we tried to test `planner` without `s3_sdk`.
 {{< /note >}}
 
 Different ecosystems express these rules as either test suites or static config:
@@ -87,7 +87,7 @@ Different ecosystems express these rules as either test suites or static config:
 {{< tabs >}}
 {{< tab "Rust (cargo-deny + Clippy)" >}}
 ```toml
-# deny.toml: keeps planner free of s3/async I/O so it stays swappable and unit-testable
+# deny.toml: keeps planner from directly depending on s3/async I/O
 [bans]
 deny = [
     { name = "aws-sdk-s3", wrappers = ["storage"] },
@@ -115,27 +115,6 @@ static final ArchRule planner_stays_pure =
 static final ArchRule no_subsystem_cycles =
     slices().matching("com.engine.(*)..")
         .should().beFreeOfCycles();
-```
-{{< /tab >}}
-{{< tab "TypeScript (dependency-cruiser)" >}}
-```js
-// .dependency-cruiser.js
-module.exports = {
-  forbidden: [
-    {
-      name: "no-cycles",
-      severity: "error",
-      from: {},
-      to: { circular: true }
-    },
-    {
-      name: "planner-no-storage",
-      severity: "error",
-      from: { path: "^src/planner" },
-      to: { path: "^src/storage|^node_modules/@aws-sdk/client-s3" }
-    }
-  ]
-};
 ```
 {{< /tab >}}
 {{< tab "Python (import-linter)" >}}
@@ -171,7 +150,7 @@ The practical fix is a **ratchet**. Instead of demanding zero violations immedia
 - If a PR introduces a **new** illegal edge, the build fails immediately.
 - If a PR touches old code and **removes** a violation, we update the baseline downward so the rule never slips backward.
 
-Most graph tools support this directly: ArchUnit ships `FreezingArchRule`, `dependency-cruiser` supports `--ignore-known`, and Python's `import-linter` lets us maintain explicit `ignore_imports` lists that shrink over time.
+Most graph tools support this directly: ArchUnit ships `FreezingArchRule`, and Python's `import-linter` lets us maintain explicit `ignore_imports` lists that shrink over time.
 
 {{< note type="log" title="Log · Akshara: Isolating an In-Flight Workspace Split" >}}
 When Akshara split its pure kernel (`aadhaara`) and client SDK (`akshara`) out of an older `core` crate, `relay` still carried legacy imports pointing to the old `sovereign_core` and `sovereign_wire` modules. Rather than weakening `aadhaara`'s zero-I/O purity rules or blocking work on `aadhaara` and `akshara`, the workspace `Cargo.toml` temporarily detached `relay` behind an explicit `# TODO` until its dependencies could be migrated. Containing that [deliberate debt]({{< ref "/posts/bad-code-is-not-tech-debt" >}}) kept the active graph clean while the migration finished.

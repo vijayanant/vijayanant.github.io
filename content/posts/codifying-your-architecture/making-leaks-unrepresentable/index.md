@@ -61,6 +61,10 @@ pub struct AuthSession {
     token: String,
 }
 
+impl AuthSession {
+    pub fn authorize(&self, action: &Action) -> bool { /* ... */ }
+}
+
 impl std::fmt::Debug for AuthSession {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("AuthSession(<REDACTED>)")
@@ -75,19 +79,25 @@ struct CachedPlan {
 ```
 
 {{< /tab >}}
-{{< tab "TypeScript" >}}
+{{< tab "Java" >}}
 
-```ts
-// `private token` in TS is erased at compile time; JSON.stringify would still leak it.
-// Use ECMAScript `#private` fields and fail explicitly in `toJSON()`.
-export class AuthSession {
-  #token: string;
-  constructor(public readonly tenantId: string, token: string) {
-    this.#token = token;
-  }
-  toJSON(): never {
-    throw new Error("AuthSession cannot be serialized");
-  }
+```java
+// Does not implement Serializable; fields stay private and toString() redacts the token.
+public final class AuthSession {
+    private final String tenantId;
+    private final String token;
+
+    public AuthSession(String tenantId, String token) {
+        this.tenantId = tenantId;
+        this.token = token;
+    }
+
+    public boolean authorize(Action action) { /* ... */ }
+
+    @Override
+    public String toString() {
+        return "AuthSession(<REDACTED>)";
+    }
 }
 ```
 
@@ -98,7 +108,7 @@ In a trait-based type system like Rust, dropping `AuthSession` inside a serializ
 
 That still leaves a couple of quiet escape hatches.
 
-Serializers that inspect fields at runtime (like JavaScript's `JSON.stringify`) ignore missing interfaces and TypeScript's `private` keyword, which is erased at runtime. That is why the TypeScript tab above uses a real `#private` field and a `toJSON()` guard instead. Every language has its own version of this, and **most leaks happen by accident when we assume a keyword guarantees more than it actually does**.
+Serializers that inspect fields via reflection (like Jackson or Gson in Java) ignore a missing `Serializable` marker and can still reach `private` fields unless you explicitly block them or register a custom serializer that fails. Every language has its own version of this, and **most leaks happen by accident when we assume a keyword guarantees more than it actually does**.
 
 The other loophole is one I've opened myself in real codebases: adding a quick `.raw_token()` getter for a helper or test. Once that exists, any caller can copy the string out and serialize *that* instead. If the type only offers `authorize(action)`, there is nothing raw left to carry across.
 
@@ -144,26 +154,31 @@ pub fn run(session: &mut dyn ReadWriteSession, plan: ResolvedPlan) -> Rows { ...
 ```
 
 {{< /tab >}}
-{{< tab "TypeScript" >}}
+{{< tab "Java" >}}
 
-```ts
-declare const ResolvedBrand: unique symbol;
-
-export interface SchemaView {
-  tableStats(name: string): TableStats;
-  schema(name: string): Schema;
+```java
+public interface SchemaView {
+    TableStats tableStats(String name);
+    Schema schema(String name);
 }
 
-export interface ParsedPlan {
-  readonly tableName: string;
-  readonly column: string;
+public interface ReadWriteSession {
+    Rows readRows(TableId table);
+    void writeRows(TableId table, Rows rows);
+    void dropTable(TableId table);
 }
 
-// Without `unique symbol`, structural typing would let any matching object pass as ResolvedPlan
-export interface ResolvedPlan {
-  readonly [ResolvedBrand]: true;
-  readonly table: TableId;
-  readonly column: ColumnId;
+public record ParsedPlan(String tableName, String column) {}
+
+public final class ResolvedPlan {
+    private final TableId table;
+    private final ColumnId column;
+
+    // Package-private: only Resolver in this package can construct it
+    ResolvedPlan(TableId table, ColumnId column) {
+        this.table = table;
+        this.column = column;
+    }
 }
 ```
 
@@ -172,7 +187,7 @@ export interface ResolvedPlan {
 
 With that split, `planner` can't call `write_rows()` or `drop_table()` because `SchemaView` doesn't expose them, and `executor` can't take a `ParsedPlan` that still holds raw strings instead of resolved `TableId` and `ColumnId` values.
 
-One thing I've learned to double-check is keeping `ResolvedPlan`'s constructor (or brand) private to the resolver module. Once any caller can construct a `ResolvedPlan` directly, we're right back to trusting everyone to call `resolve()` first. In TypeScript, structural typing makes that even easier to miss: if two interfaces share the same fields, the compiler treats them as interchangeable unless a `unique symbol` or private field separates them.
+One thing I've learned to double-check is keeping `ResolvedPlan`'s constructor private to the resolver module or package. Once any caller can construct a `ResolvedPlan` directly, we're right back to trusting everyone to call `resolve()` first. In Java, marking the class `final` and keeping the constructor package-private stops subclasses and outside packages from forging one.
 
 Even when the compiler enforces all of this cleanly, [typestate](https://cliffle.com/blog/rust-typestate/) isn't free. If you want to see how far compile-time encoding can go on ASTs and domain values, I have written before about using [GADTs]({{< ref "/posts/gadts-to-eliminate-runtime-checks" >}}) and [dependent types]({{< ref "/posts/dependent-types-and-runtime-checks" >}}) to eliminate runtime checks altogether. In a large systems codebase, though, you quickly run into an ergonomic trade-off: the moment you try to put mixed-phase objects in one queue, or thread them through shared traits, rigid phase types start fighting you.
 
@@ -192,17 +207,52 @@ Putting `put_record` as a default method on `StorageBackend` gets us halfway the
 
 {{< figure src="recordstore-seal.svg" alt="Comparison between a default put_record method on StorageBackend that S3Store can override versus a RecordStore wrapper owning canonical encoding above a raw-bytes RawStore interface." caption="Default methods leave an override hook open; moving canonical encoding into a wrapper gives adapters only raw bytes." >}}
 
-```text
-interface RawStore (implemented by backends):
-  put_bytes(key, bytes)
-  get_bytes(key) -> bytes
+{{< tabs >}}
+{{< tab "Rust" >}}
 
-struct RecordStore<B: RawStore> (used by callers):
-  raw: B
-  put_record(id, record):
-    bytes = canonical_encode(record)
-    this.raw.put_bytes(id.bytes(), bytes)
+```rust
+pub trait RawStore {
+    fn put_bytes(&self, key: &[u8], bytes: &[u8]) -> Result<(), StoreError>;
+    fn get_bytes(&self, key: &[u8]) -> Result<Option<Vec<u8>>, StoreError>;
+}
+
+pub struct RecordStore<B: RawStore> {
+    raw: B,
+}
+
+impl<B: RawStore> RecordStore<B> {
+    pub fn put_record(&self, id: &RecordId, record: &Record) -> Result<(), StoreError> {
+        let bytes = canonical_encode(record)?;
+        self.raw.put_bytes(id.as_bytes(), &bytes)
+    }
+}
 ```
+
+{{< /tab >}}
+{{< tab "Java" >}}
+
+```java
+public interface RawStore {
+    void putBytes(byte[] key, byte[] bytes);
+    byte[] getBytes(byte[] key);
+}
+
+public final class RecordStore {
+    private final RawStore raw;
+
+    public RecordStore(RawStore raw) {
+        this.raw = raw;
+    }
+
+    public void putRecord(RecordId id, Record record) {
+        byte[] bytes = canonicalEncode(record);
+        raw.putBytes(id.bytes(), bytes);
+    }
+}
+```
+
+{{< /tab >}}
+{{< /tabs >}}
 
 Because `put_record` doesn't live on `RawStore` at all, there is nothing for a backend to override, skip, or re-frame, and changing the record format comes back down to one function.
 
