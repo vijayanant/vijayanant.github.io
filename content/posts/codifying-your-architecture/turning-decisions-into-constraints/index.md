@@ -23,7 +23,7 @@ level: "Intermediate"
     width=800
 >}}
 
-You spend two weeks debating trade-offs, running a spike, and [documenting the decision]({{< ref "/posts/from-patterns-to-practice/documenting-your-decision" >}}) in an ADR. Everyone agrees and merges the PR.
+You spend two weeks debating trade-offs, [running a spike]({{< ref "/posts/from-patterns-to-practice/the-spike" >}}), and [documenting the decision]({{< ref "/posts/from-patterns-to-practice/documenting-your-decision" >}}) in an ADR. Everyone agrees and merges the PR.
 
 Six months later, you open the codebase and find it doing the exact opposite of what you decided.
 
@@ -61,13 +61,13 @@ Not really. Most teams try to solve drift by picking a linter, writing a few bou
 
 Let me give you two examples. Simple ones.
 
-Take determinism. In Akshara, a local-first cryptographic state engine I'm building, the `aadhaara` math kernel has to stay pure and produce the exact same bytes for the same input on any machine. None of your normal coding practices can catch a new `created_at` field populated with `Instant.now()` inside a nested helper. Standard unit tests pass (they assert on parsed fields, not raw serialized bytes). Integration tests pass too. You didn't bypass any module boundary; private fields stayed private and public things stayed public. Yet the core guarantee just broke silently.
+Take determinism. In [Akshara](https://github.com/vijayanant/akshara), a local-first cryptographic state engine I'm building, the `aadhaara` math kernel has to stay pure and produce the exact same bytes for the same input on any machine. None of your normal coding practices can catch a new `created_at` field populated with `Instant.now()` inside a nested helper. Standard unit tests pass (they assert on parsed fields, not raw serialized bytes). Integration tests pass too. You didn't bypass any module boundary; private fields stayed private and public things stayed public. Yet the core guarantee just broke silently.
 
 Here is another one: an audit invariant. The rule states that every state mutation must emit an outbox event. After a few months, someone ships a raw SQL hotfix in a background job to bulk-update expired rows. The fix compiles, the dependency graph didn't change, and CI passes. Meanwhile, the audit trail is silently missing rows.
 
 Normal testing and modularity didn't catch either of those. Behavioral tests only verify what the system computes today. Those two rules mattered because they were **load-bearing**: decisions protecting **cost of change, blast radius, and system-wide invariants** that stay silent until it is expensive to fix them. Some walls are built load-bearing on purpose; others become load-bearing by accident once the rest of the codebase grows on top of them.
 
-Most of these rules don't even start out labeled "architecture." You simply design for failure. In Akshara, for example, asking *"what happens if a laptop gets stolen?"* led us to split everyday signing keys from the higher-authority key that can revoke devices. Both are technically identical cryptographic keys, yet keeping their roles separate caps the blast radius of a lost device. That failure-containment rule became load-bearing, and this series is about enforcing rules like it automatically in code instead of leaving them in a spec.
+Most of these rules don't even start out labeled "architecture." You simply design for failure. In Akshara, for example, asking *"what happens if a laptop gets stolen?"* led us to [split everyday signing keys from the higher-authority key]({{< ref "/posts/exploring-the-sovereign-web/cryptographic-identity" >}}) that can revoke devices. Both are technically identical cryptographic keys, yet keeping their roles separate caps the blast radius of a lost device. That failure-containment rule became load-bearing, and this series is about enforcing rules like it automatically in code instead of leaving them in a spec.
 
 ## Matching the Constraint to the Decision
 
@@ -85,6 +85,6 @@ What is the cheapest, earliest constraint that makes breaking it impossible, or 
 
 Look back at those two examples. You don't protect determinism with a better code review checklist; you ban clock and I/O calls from `aadhaara` (or pass time in explicitly) so `Instant.now()` won't even compile or pass lint. And you don't protect an outbox invariant with package visibility either, because raw SQL walks right past packages. You lock down the database role so background jobs can't mutate domain tables directly, or generate outbox rows via a database trigger or CDC rather than application code.
 
-This series of posts is my exploration into the tools and techniques we have for doing that, along with what each one actually costs and where it stops working.
+This series of posts is my exploration into the constraints we use to protect those decisions, along with what each one actually costs and where it stops working.
 
 {{< newsletter type="simple" >}}

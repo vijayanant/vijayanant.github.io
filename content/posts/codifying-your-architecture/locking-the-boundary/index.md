@@ -1,6 +1,6 @@
 ---
 title: "Locking the Boundary"
-seo_title: "Visibility and Scope Control for Software Architecture"
+seo_title: "Locking Architectural Boundaries with Visibility and Scope Control"
 slug: "locking-the-boundary"
 subtitle: "Moving Architectural Boundaries from Human Eyes to the Compiler and Build Graph"
 date: 2026-01-25
@@ -12,7 +12,7 @@ series: ["Codifying Your Architecture"]
 series_order: 2
 categories: ["Software Architecture"]
 tags: ["information-hiding", "encapsulation", "enforceable-architecture", "modularity"]
-description: "How compiler visibility, opaque handles, and build-graph boundaries turn architectural seams into hard constraints, and where local scope control stops."
+description: "How to keep swappable subsystems sealed using compiler visibility, opaque handles, and build-graph boundaries, and where local scope stops."
 featured_image: "featured.jpg"
 pillar: craft
 pillar_role: deep_dive
@@ -38,7 +38,7 @@ At subsystem scale, basic hygiene breaks down. Code layout only polices human ey
 
 ## What You Are Actually Protecting
 
-Every internal type or helper that leaks across that line becomes a constraint you no longer own alone. You lose the ability to guarantee your own invariants without auditing every caller, and the **cost of change** spikes the next time you need to swap out a load-bearing decision. That is the whole idea behind Parnas's information hiding (and Liskov and Zilles's Abstract Data Types): callers can only rely on a boundary if they are physically stopped from naming what sits behind it.
+Every internal type or helper that leaks across that line becomes a constraint you no longer own alone. You lose the ability to guarantee your own invariants without auditing every caller, and the **cost of change** spikes the next time you need to swap out a load-bearing decision. That is the whole idea behind [Parnas's information hiding]({{< ref "/posts/modular-by-design/achieving-modularity" >}}) (and Liskov and Zilles's Abstract Data Types): callers can only rely on a boundary if they are physically stopped from naming what sits behind it.
 
 Making one helper `private` inside a file is easy. Keeping a multi-file subsystem sealed while `storage` and `planner` evolve independently is where toolchains start fighting you. To codify that boundary (moving it from a reviewer catching a bad import to the compiler rejecting it outright), you first have to see the four places where local visibility quietly leaks.
 
@@ -52,7 +52,7 @@ Real subsystems rarely fit in one file. `storage` splits internally into `wal/` 
 
 In languages with flat package visibility (like standard Java without JPMS), `storage.wal` and `storage.buffer` are treated as unrelated peers. So if `buffer` needs to call `wal`, we mark `wal` public, and just like that `wal` is exposed to `planner` too.
 
-To keep a multi-module subsystem sealed, our visibility unit has to match our architectural unit. Different toolchains solve this in different ways:
+So swapping internal pieces like `wal` doesn't force edits across `planner`, our visibility unit has to match our architectural unit. Different toolchains solve this in different ways:
 
 {{< tabs >}}
 {{< tab "Rust" >}}
@@ -137,8 +137,8 @@ public final class PageHandle {
 
 `planner` can hold a `PageHandle`, pass it back to `storage`, and check equality. It cannot forge an offset or couple itself to disk layout.
 
-{{< note type="log" title="Akshara: The Trait-Impl Trap" >}}
-Even with an opaque handle, language rules can punch an unexpected hole in the wall. In Akshara (the cryptographic state engine from Post 1), the `aadhaara` kernel wraps `cid::Cid` inside `pub struct Address(Cid);` and marks its accessor `pub(crate) fn as_cid(&self) -> &Cid` so downstream crates never couple to the `cid` library. Its byte decoders also enforce a strict CIDv1 check. Now suppose, just for test convenience, we add a single trait block:
+{{< note type="log" title="Log · Akshara: The Trait-Impl Trap" >}}
+Even with an opaque handle, language rules can punch an unexpected hole in the wall. In [Akshara](https://github.com/vijayanant/akshara) (the cryptographic state engine from Post 1), to keep wire-addressing canonical and independent of third-party CID libraries, the `aadhaara` kernel wraps `cid::Cid` inside `pub struct Address(Cid);` and marks its accessor `pub(crate) fn as_cid(&self) -> &Cid`. Its byte decoders also enforce a strict CIDv1 check. Now suppose, just for test convenience, we add a single trait block:
 
 ```rust
 // aadhaara/src/base/address.rs
@@ -167,7 +167,7 @@ __all__ = ["PageHandle", "StorageEngine"]
 from storage.wal.segment import raw_append
 ```
 
-When the language won't lock the door, we move the boundary up to the **build graph or package edge**. In Node/TypeScript, an explicit `exports` map turns unexported subpaths into module-resolution failures; in Haskell (Cabal) or Rust (Cargo workspaces), only `exposed-modules` or crate-root items cross the package line:
+When the language won't enforce a swap boundary, we move the lock up to the **build graph or package edge**. In Node/TypeScript, an explicit `exports` map turns unexported subpaths into module-resolution failures; in Haskell (Cabal) or Rust (Cargo workspaces), only `exposed-modules` or crate-root items cross the package line:
 
 {{< tabs >}}
 {{< tab "Node / TypeScript" >}}
@@ -244,26 +244,26 @@ class PageHandleTest { /* ... */ }
 {{< /tab >}}
 {{< /tabs >}}
 
-{{< note type="log" title="Akshara: Crossing the Crate Wall" >}}
+{{< note type="log" title="Log · Akshara: Crossing the Crate Wall" >}}
 Single-package test rules work cleanly, but in a multi-crate workspace, `#[cfg(test)]` stops at the crate wall.
 
 In Akshara, the `akshara` SDK sits in a separate crate from the `aadhaara` math kernel. When `akshara` runs integration tests for sync and reconciliation, it needs realistic test identities and graphs without duplicating `aadhaara`'s internal setup code. `aadhaara` can't mark those helpers `pub`, and `#[cfg(test)]` won't export them across crate boundaries.
 
-So `aadhaara` gates `pub mod test_utils;` behind `#[cfg(any(test, feature = "test-utils"))]`, and `akshara` enables `features = ["test-utils"]` strictly under `[dev-dependencies]`. That keeps the default production build sealed, at the cost of a new risk: if another crate in the workspace accidentally turns on `test-utils` in `[dependencies]`, Cargo's feature unification quietly compiles test scaffolding into production too.
+So `aadhaara` gates `pub mod test_utils;` behind `#[cfg(any(test, feature = "test-utils"))]`, and `akshara` enables `features = ["test-utils"]` strictly under `[dev-dependencies]`. That keeps the default production build sealed, at the cost of a new risk: if another crate in the workspace accidentally turns on `test-utils` in `[dependencies]`, Cargo's feature unification quietly compiles test scaffolding into production too, breaking our rule that the kernel's public surface stay minimal and production-only.
 {{< /note >}}
 
 ## What Scope Control Locks Down
 
-| Mechanism | Architectural Invariant Codified | What It Still Leaves Open |
+| Architectural Invariant Codified | Mechanism | What It Still Leaves Open |
 | :--- | :--- | :--- |
-| **Scoped visibility** (`pub(crate)`, `internal/`, JPMS) | Internal sub-modules can collaborate without becoming part of the public surface. | Cycles between public APIs across subsystems. |
-| **Opaque handles** (private fields, unexported constructors) | Callers can pass domain handles without coupling to their underlying representation. | Behavioral or temporal assumptions in public methods. |
-| **Build-graph locks** (`exports`, Cabal, Cargo crates) | Subsystem boundaries fail at resolution or build time even in permissive languages. | Shared external state (DB tables, caches, event buses). |
-| **Scoped test access** (`#[cfg(test)]`, `_test`, mirror packages) | Test verification never widens the production contract. | Cross-subsystem integration and contract drift. |
+| Internal sub-modules can collaborate without becoming part of the public surface. | **Scoped visibility** (`pub(crate)`, `internal/`, JPMS) | Cycles between public APIs across subsystems. |
+| Callers can pass domain handles without coupling to their underlying representation. | **Opaque handles** (private fields, unexported constructors) | Behavioral or temporal assumptions in public methods. |
+| Subsystem boundaries fail at resolution or build time even in permissive languages. | **Build-graph locks** (`exports`, Cabal, Cargo crates) | Shared external state (DB tables, caches, event buses). |
+| Test verification never widens the production contract. | **Scoped test access** (`#[cfg(test)]`, `_test`, mirror packages) | Cross-subsystem integration and contract drift. |
 
 ## Where Local Scope Stops
 
-Visibility and scope control turn architectural seams into compile-time and build-time errors. For protecting the inside of a subsystem, it is one of the cheapest, strongest constraints we can build.
+Protecting a subsystem's internals with visibility and scope control is one of the cheapest ways to preserve independent modifiability, turning architectural seams into compile-time and build-time errors.
 
 It still leaves two hard blind spots.
 

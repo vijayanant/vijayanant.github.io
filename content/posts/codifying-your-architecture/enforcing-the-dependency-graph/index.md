@@ -2,7 +2,7 @@
 title: "Enforcing the Dependency Graph"
 seo_title: "Enforcing Architectural Dependency Graphs in Code"
 slug: "enforcing-the-dependency-graph"
-subtitle: "Turning Architecture Diagram Arrows into Automated Build Checks"
+subtitle: "Turning Dependency and Isolation Decisions into Automated Build Checks"
 date: 2026-02-08
 draft: false
 series: ["Codifying Your Architecture"]
@@ -65,18 +65,18 @@ A few weeks later, `planner` needs a small retry or metrics helper from `common`
 
 Even if we lock down every package and module edge, an invariant can still break without adding a single import. Say `planner` has to emit deterministic plan hashes so identical queries cache the same way on every node. Someone reaches for a standard hash map while serializing the plan. Not a single manifest or `import` line changed. Yet because standard hash maps randomize iteration order per process, the serialized bytes shift on every run and silently break determinism. To protect that invariant statically, the rule can't only inspect module edges; it has to ban the offending symbol or type itself (forcing an ordered map over a hash map).
 
-{{< note type="log" title="Akshara: Keeping the Kernel Pure" >}}
-In Akshara, the `aadhaara` math kernel has to stay free of async runtimes and system I/O so every device computes bit-identical state hashes. Yet `aadhaara`'s own integration tests still need `tokio` to run async checks. Putting `tokio` in `[dependencies]` would leak an async runtime to every downstream crate three hops away, so `aadhaara` isolates `tokio` strictly inside `[dev-dependencies]`, keeping the production dependency graph pure.
+{{< note type="log" title="Log · Akshara: Keeping the Kernel Pure" >}}
+In [Akshara](https://github.com/vijayanant/akshara), the `aadhaara` math kernel has to stay free of async runtimes and system I/O so every device computes bit-identical state hashes. Yet `aadhaara`'s own integration tests still need `tokio` to run async checks. Putting `tokio` in `[dependencies]` would leak an async runtime to every downstream crate three hops away, so `aadhaara` isolates `tokio` strictly inside `[dev-dependencies]`, keeping the production dependency graph pure.
 {{< /note >}}
 
-Now we know what we actually want to enforce: no cycles, no forbidden transitive paths, and no banned side-effect or non-deterministic symbols inside pure modules. Next, we have to make the build enforce all three automatically.
+Now we know which decisions we're guarding (decoupled subsystems, isolated blast radius, and deterministic cores), expressed as three rules: no cycles, no forbidden transitive paths, and no banned side-effect or non-deterministic symbols inside pure modules. Next, we have to make the build enforce all three automatically.
 
 ## Turning Arrows into Build Checks
 
 To enforce those three rules in CI, we have to match the check to the granularity of the boundary:
 
-- **Package and symbol rules** police what a package or module can pull in transitively, plus which stdlib types or functions are banned inside pure code.
-- **Module-graph rules** police imports *inside* a single service or repository, catching cycles and forbidden edges between internal modules or packages.
+- **Isolation and determinism** call for package and symbol rules, policing what a package or module can pull in transitively and which stdlib types or functions are banned inside pure code.
+- **Independent modifiability** calls for module-graph rules, policing imports *inside* a single service or repository to catch cycles and forbidden edges between internal modules or packages.
 
 {{< note type="info" title="Wait: Doesn't My Compiler Already Ban Cycles?" >}}
 Some toolchains (like Go packages or separate Rust crates) do reject direct package-level cycles at compile time. Most don't: inside the same crate, Java module, TypeScript app, or Python package, modules can form cycles freely, and almost **no** compiler blocks a one-way transitive pull (`planner -> storage -> s3_sdk`). In our query engine, the main build compiled cleanly the whole time; we only stumbled onto the problem when we tried to test `planner` without `s3_sdk`.
@@ -87,7 +87,7 @@ Different ecosystems express these rules as either test suites or static config:
 {{< tabs >}}
 {{< tab "Rust (cargo-deny + Clippy)" >}}
 ```toml
-# deny.toml: bans transitive crates across the dependency tree
+# deny.toml: keeps planner free of s3/async I/O so it stays swappable and unit-testable
 [bans]
 deny = [
     { name = "aws-sdk-s3", wrappers = ["storage"] },
@@ -156,7 +156,7 @@ forbidden_modules =
 {{< /tab >}}
 {{< /tabs >}}
 
-The quickest way to write these rules is a path regex like `^src/storage`. The catch is that a path glob silently passes as a green no-op the day someone renames `src/storage` to `src/persistence`. We can avoid that quiet failure by anchoring rules to real package or module names, and enabling "fail on unmatched rule" checks so a rename breaks loudly instead of disabling the guardrail. Notice the timing trade-off too: unlike compiler errors, test-runner tools like `ArchUnit` only run *after* the code compiles, so if we skip them locally they only catch violations in CI.
+The quickest way to write these rules is a path regex like `^src/storage`. The catch is that a path glob silently passes as a green no-op the day someone renames `src/storage` to `src/persistence`. We can avoid that quiet failure by anchoring rules to real package or module names, and enabling "fail on unmatched rule" checks so a rename breaks loudly instead of silently disabling your modifiability guardrail. Notice the timing trade-off too: unlike compiler errors, test-runner tools like `ArchUnit` only run *after* the code compiles, so if we skip them locally they only catch violations in CI.
 
 ## The Dependency Ratchet: Stopping Drift in Legacy Codebases
 
@@ -173,8 +173,8 @@ The practical fix is a **ratchet**. Instead of demanding zero violations immedia
 
 Most graph tools support this directly: ArchUnit ships `FreezingArchRule`, `dependency-cruiser` supports `--ignore-known`, and Python's `import-linter` lets us maintain explicit `ignore_imports` lists that shrink over time.
 
-{{< note type="log" title="Akshara: Isolating an In-Flight Workspace Split" >}}
-When Akshara split its pure kernel (`aadhaara`) and client SDK (`akshara`) out of an older `core` crate, `relay` still carried legacy imports pointing to the old `sovereign_core` and `sovereign_wire` modules. Rather than weakening the new kernel's dependency rules or blocking work on `aadhaara` and `akshara`, the workspace `Cargo.toml` temporarily detached `relay` behind an explicit `# TODO` until its dependencies could be migrated. Containing that [deliberate debt]({{< ref "/posts/bad-code-is-not-tech-debt" >}}) kept the active graph clean while the migration finished.
+{{< note type="log" title="Log · Akshara: Isolating an In-Flight Workspace Split" >}}
+When Akshara split its pure kernel (`aadhaara`) and client SDK (`akshara`) out of an older `core` crate, `relay` still carried legacy imports pointing to the old `sovereign_core` and `sovereign_wire` modules. Rather than weakening `aadhaara`'s zero-I/O purity rules or blocking work on `aadhaara` and `akshara`, the workspace `Cargo.toml` temporarily detached `relay` behind an explicit `# TODO` until its dependencies could be migrated. Containing that [deliberate debt]({{< ref "/posts/bad-code-is-not-tech-debt" >}}) kept the active graph clean while the migration finished.
 {{< /note >}}
 
 In practice, I've found we only want to lock down the cross-subsystem seams (`planner -> storage`) and side-effect boundaries, leaving the *inside* of each subsystem fluid. Banning every internal file-to-file import inside `planner` won't protect architecture; it just turns everyday refactoring into CI bureaucracy.
