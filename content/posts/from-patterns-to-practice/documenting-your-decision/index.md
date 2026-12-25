@@ -97,7 +97,7 @@ You can zoom in further, but for communicating a new style, these first two leve
 
 ## A Decision, Justified
 
-Execution of the framework is complete. You have moved from a business problem to a data-driven, documented, and justified plan for the foundation of CityPulse. This is the repeatable process for high-stakes architectural choices.
+Execution of the framework is complete. You have moved from a business problem to a data-driven, documented, and justified plan for the foundation of CityPulse. This is the repeatable process for high-stakes architectural choices. Once those decisions are written down, the next step is [turning them into enforceable constraints]({{< ref "/posts/codifying-your-architecture/turning-decisions-into-constraints" >}}) so they do not quietly decay in prose.
 
 #### A Gift to Your Future Self
 

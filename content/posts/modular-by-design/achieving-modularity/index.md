@@ -100,7 +100,7 @@ However, these are usually short-term costs that pay for themselves many times o
 
 It's easy to see Information Hiding as just a low-level coding technique—a way to organize your classes and functions. But it's something much more profound.
 
-Every time you draw a module boundary, you are making a prediction about the future. You are betting on which parts of your system will change and which will stay stable. The collection of these secrets, the things you choose to hide, forms the strategic backbone of your software's architecture. It defines the 'fault lines' along which your system can easily change and evolve.
+Every time you draw a module boundary, you are making a prediction about the future. You are betting on which parts of your system will change and which will stay stable. The collection of these secrets, the things you choose to hide (and [lock behind compiler visibility]({{< ref "/posts/codifying-your-architecture/locking-the-boundary" >}})), forms the strategic backbone of your software's architecture. It defines the 'fault lines' along which your system can easily change and evolve.
 
 This is the essence of architectural thinking. It's not about choosing a framework or drawing UML diagrams. It's the art of deciding what matters, what is stable, and what is volatile. Mastering the small-scale technique of hiding one secret is the first step to mastering the large-scale art of designing a resilient and adaptable architecture.
 
@@ -112,7 +112,7 @@ This isn't just theory. You can apply this thinking today.
 
 * **Use the "Change Test" heuristic:** When designing, think of a likely business change (like a new pricing rule or shipping option). If that change would require you to edit multiple modules, your boundaries may be in the wrong place. A change to a single business policy should ideally require a change to only a single module.
 
-* **Analyze Your Dependencies:** Look at the `import` statements at the top of your file. Each one is a potential source of coupling. Ask yourself: Are you depending on a stable abstraction or a volatile implementation detail of another module? A good dependency is on something that is *less likely to change* than the module you are working on.
+* **Analyze Your Dependencies:** Look at the `import` statements at the top of your file. Each one is a potential source of coupling. Ask yourself: Are you depending on a stable abstraction or a volatile implementation detail of another module? A good dependency is on something that is *less likely to change* than the module you are working on, and you can [enforce that dependency graph in CI]({{< ref "/posts/codifying-your-architecture/enforcing-the-dependency-graph" >}}) so accidental arrows don't sneak back in.
 
 * **Start Small:** You don't need to re-architect your entire application. Apply this thinking to the very next feature you build. Encapsulate one "secret" and see how it feels.
 
