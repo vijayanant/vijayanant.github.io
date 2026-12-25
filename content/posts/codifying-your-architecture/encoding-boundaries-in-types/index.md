@@ -3,7 +3,7 @@ title: "Encoding Boundaries in Types"
 seo_title: "Encoding Architectural Boundaries in Type Systems"
 slug: "encoding-boundaries-in-types"
 subtitle: "Using Capabilities, Restricted Types, and Wrapper Boundaries When Dependency Arrows Are Already Clean"
-date: 2026-02-22
+date: 2026-12-06
 draft: false
 series: ["Codifying Your Architecture"]
 series_order: 4

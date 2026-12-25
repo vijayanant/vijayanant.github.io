@@ -3,7 +3,7 @@ title: "Enforcing the Dependency Graph"
 seo_title: "Enforcing Architectural Dependency Graphs in Code"
 slug: "enforcing-the-dependency-graph"
 subtitle: "Turning Dependency and Isolation Decisions into Automated Build Checks"
-date: 2026-02-08
+date: 2026-11-22
 draft: false
 series: ["Codifying Your Architecture"]
 series_order: 3

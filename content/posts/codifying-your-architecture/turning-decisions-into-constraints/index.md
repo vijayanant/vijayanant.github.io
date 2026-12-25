@@ -3,7 +3,7 @@ title: "Turning Decisions into Constraints"
 seo_title: "Turning Architectural Decisions into Enforceable Constraints"
 slug: "turning-decisions-into-constraints"
 subtitle: "Why Prose Isn't Enough to Protect Your Design, and Why Every Automated Gate Has a Blind Spot"
-date: 2026-01-10
+date: 2026-10-25
 draft: false
 series: ["Codifying Your Architecture"]
 series_order: 1

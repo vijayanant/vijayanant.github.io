@@ -11,24 +11,24 @@ build:
 
 ## Narrative Arc
 
-1. **Turning Decisions into Constraints** *(Published `2026-01-10` — `turning-decisions-into-constraints`)*
+1. **Turning Decisions into Constraints** *(Published `2026-10-25` — `turning-decisions-into-constraints`)*
    - **Subtitle:** Why Prose Isn't Enough to Protect Your Design, and Why Every Automated Gate Has a Blind Spot
    - **Layer:** Anchor (Why codify + matching constraints to decisions)
    - **Core Idea:** Why passive architecture fails; why normal hygiene misses architectural guarantees; matching each decision to the cheapest, earliest constraint that can actually hold it.
 
-2. **Locking the Boundary** *(Published `2026-01-25` — `locking-the-boundary`, redirects `the-directory-is-the-diagram` & `the-formal-contract` via `aliases`)*
+2. **Locking the Boundary** *(Published `2026-11-08` — `locking-the-boundary`, redirects `the-directory-is-the-diagram` & `the-formal-contract` via `aliases`)*
    - **Subtitle:** Moving Architectural Boundaries from Human Eyes to the Compiler and Build Graph
    - **Layer:** 1 (Compiler & Build-Graph Symbol Control)
    - **Core Idea:** Briefly contrasts `types/`/`utils/` camouflage vs. boundary-shaped trees, then locks down representation independence and surface area via scoped visibility (`pub(in ...)`, `internal/`, JPMS), opaque handles (`SnapshotId`), build-graph locks (`exports`, Cabal, Cargo), and scoped test access.
    - **The Wall:** Local symbol control only; cannot prevent global dependency cycles or behavioral/data-semantic leaks.
 
-3. **Enforcing the Dependency Graph** *(Published `2026-02-08` — `enforcing-the-dependency-graph`)*
+3. **Enforcing the Dependency Graph** *(Published `2026-11-22` — `enforcing-the-dependency-graph`)*
    - **Subtitle:** Capping Blast Radius and Protecting Cost of Change at Build Time
    - **Layer:** 2 (Static Graph Rules)
    - **Core Idea:** Capping blast radius, protecting stability/cost of change, and catching transitive invariant leaks on the static dependency graph (ArchUnit, `import-linter`, Cargo DAG + Clippy `disallowed_methods`, `dependency-cruiser`)—plus ratcheting legacy violations (`FreezingArchRule` / baselines).
    - **The Wall:** Blind to indirection (DI, reflection, event buses), shared external state, and leaky public signatures.
 
-4. **Encoding Boundaries in Types** *(Published `2026-02-22` — `encoding-boundaries-in-types`)*
+4. **Encoding Boundaries in Types** *(Published `2026-12-06` — `encoding-boundaries-in-types`)*
    - **Subtitle:** Using Capabilities, Restricted Types, and Wrapper Boundaries When Dependency Arrows Are Already Clean
    - **Layer:** 3a (Internal Semantics)
    - **Core Idea:** Closing three boundary leaks inside valid arrows (**Authority Leaks**, **Over-Broad Access & Skipped Phases**, **Encoding Drift**) via restricted types, capability splits, `ParsedPlan -> ResolvedPlan`, and `RecordStore` wrappers—plus **When Types Become Accidental Load-Bearing Walls**.
@@ -52,9 +52,9 @@ build:
    - **Core Idea:** Exhaustive state-space and protocol guarantees via Model Checking (TLA+, Alloy) and Deductive/Bounded Verification (Kani/Verus, Dafny, Lean).
    - **The Wall:** The Model–Code Gap and economic scope limits.
 
-8. **Semantic & AI Gates** *(Published — `compiled-intent`)*
+8. **Semantic & AI Gates** *(New — dedicated closing post linking `compiled-intent`)*
    - **Layer:** 6 (Semantic Intent)
-   - **Core Idea:** Where deterministic tools (Layers 1–5) hit their ceiling, cross-cutting ADR intent begins—and how AST-scoped invariant retrieval enforces it for both humans and coding agents.
+   - **Core Idea:** Where deterministic tools (Layers 1–5) hit their ceiling, cross-cutting ADR intent begins. Covers semantic linters, LLM-assisted review, why context-stuffing fails, and probabilistic blind spots—linking *Compiled Intent* (`2026-10-10`) as one concrete approach, plus the series wrap-up on *accidental load-bearing walls vs. over-codifying*.
 
 ---
 

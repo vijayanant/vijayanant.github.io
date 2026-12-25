@@ -3,7 +3,7 @@ title: "Locking the Boundary"
 seo_title: "Locking Architectural Boundaries: Visibility & Scope"
 slug: "locking-the-boundary"
 subtitle: "Moving Architectural Boundaries from Human Eyes to the Compiler and Build Graph"
-date: 2026-01-25
+date: 2026-11-08
 draft: false
 aliases:
   - "/posts/codifying-your-architecture/the-directory-is-the-diagram/"
