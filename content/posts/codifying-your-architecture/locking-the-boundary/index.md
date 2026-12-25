@@ -1,6 +1,6 @@
 ---
 title: "Locking the Boundary"
-seo_title: "Locking Architectural Boundaries with Visibility and Scope Control"
+seo_title: "Locking Architectural Boundaries: Visibility & Scope"
 slug: "locking-the-boundary"
 subtitle: "Moving Architectural Boundaries from Human Eyes to the Compiler and Build Graph"
 date: 2026-01-25
@@ -38,13 +38,19 @@ At subsystem scale, basic hygiene breaks down. Code layout only polices human ey
 
 ## What You Are Actually Protecting
 
-Every internal type or helper that leaks across that line becomes a constraint you no longer own alone. You lose the ability to guarantee your own invariants without auditing every caller, and the **cost of change** spikes the next time you need to swap out a load-bearing decision. That is the whole idea behind [Parnas's information hiding]({{< ref "/posts/modular-by-design/achieving-modularity" >}}) (and Liskov and Zilles's Abstract Data Types): callers can only rely on a boundary if they are physically stopped from naming what sits behind it.
+Every internal type or helper that leaks across that line becomes a constraint you no longer own alone. You lose the ability to guarantee your own invariants without auditing every caller, and the **cost of change** spikes the next time you need to swap out a load-bearing decision. That is the whole idea behind [Parnas's information hiding](https://blog.acolyer.org/2016/09/05/on-the-criteria-to-be-used-in-decomposing-systems-into-modules/) (discussed in [Achieving Modularity]({{< ref "/posts/modular-by-design/achieving-modularity" >}})) and Liskov and Zilles's [Abstract Data Types](https://en.wikipedia.org/wiki/Abstract_data_type).
 
-Making one helper `private` inside a file is easy. Keeping a multi-file subsystem sealed while `storage` and `planner` evolve independently is where toolchains start fighting you. To codify that boundary (moving it from a reviewer catching a bad import to the compiler rejecting it outright), you first have to see the four places where local visibility quietly leaks.
+{{< quote type="pull" >}}
+Callers can only rely on a boundary if they are physically stopped from naming what sits behind it.
+{{< /quote >}}
+
+Making one helper `private` inside a file is easy.
+
+Keeping a multi-file subsystem sealed while `storage` and `planner` evolve independently is where toolchains start fighting you. To move that check onto the compiler, it helps to see the four places where local visibility quietly leaks.
 
 ## Four Ways Scope Boundaries Break
 
-Most toolchains nudge us toward "Public by Default." IDEs generate `public` classes and `export` statements to eliminate friction in the moment. Even when teams intentionally try to keep internals hidden, boundaries usually erode through four leaks.
+Nobody sets out to expose internals. Most toolchains simply nudge us toward "Public by Default," generating `public` classes and `export` statements to remove friction in the moment. Even when we try to keep things hidden, boundaries usually erode through four leaks.
 
 ### Hierarchy Mismatches
 
@@ -53,6 +59,8 @@ Real subsystems rarely fit in one file. `storage` splits internally into `wal/` 
 In languages with flat package visibility (like standard Java without JPMS), `storage.wal` and `storage.buffer` are treated as unrelated peers. So if `buffer` needs to call `wal`, we mark `wal` public, and just like that `wal` is exposed to `planner` too.
 
 So swapping internal pieces like `wal` doesn't force edits across `planner`, our visibility unit has to match our architectural unit. Different toolchains solve this in different ways:
+
+{{< figure src="hierarchy-mismatch.svg" alt="Comparison between flat package visibility where making storage.wal public for storage.buffer leaks it to planner versus a sealed storage subsystem wall exporting only api." caption="Flat visibility forces a choice between internal collaboration and leaking internals; a subsystem boundary keeps both intact." >}}
 
 {{< tabs >}}
 {{< tab "Rust" >}}

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 284" width="100%" height="auto">
+  <defs>
+    <style>
+      .canvas { fill: #fafafa; stroke: #e2e8f0; stroke-width: 1; rx: 6; }
+      .panel { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1; rx: 5; }
+      .wall { fill: #fafafa; stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 5 3; rx: 5; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 1.5; rx: 4; }
+      .box-red { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.4; rx: 4; }
+      .box-muted { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.25; rx: 4; }
+      .hdr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; fill: #64748b; letter-spacing: 0.04em; }
+      .lbl { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; fill: #0f172a; text-anchor: middle; }
+      .sub { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .note { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #64748b; text-anchor: middle; }
+      .note-red { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 600; fill: #dc2626; text-anchor: middle; }
+      .arr { stroke: #475569; stroke-width: 1.5; fill: none; }
+      .arr-red { stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+    </style>
+    <marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="m-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect class="canvas" width="880" height="284"/>
+
+  <!-- Panel 1: Flat Package Visibility -->
+  <rect class="panel" x="18" y="18" width="406" height="248"/>
+  <text class="hdr" x="34" y="42">1. FLAT PACKAGE VISIBILITY</text>
+
+  <rect class="box" x="40" y="114" width="102" height="38"/>
+  <text class="lbl" x="91" y="138">planner</text>
+
+  <rect class="box" x="234" y="66" width="160" height="36"/>
+  <text class="lbl" x="314" y="89">storage.api</text>
+
+  <rect class="box-red" x="234" y="118" width="160" height="36"/>
+  <text class="lbl" x="314" y="141">storage.wal (public)</text>
+
+  <rect class="box-muted" x="234" y="170" width="160" height="36"/>
+  <text class="sub" x="314" y="193">storage.buffer</text>
+
+  <path class="arr" d="M 142 124 L 230 88" marker-end="url(#m)"/>
+  <path class="arr" d="M 314 170 L 314 156" marker-end="url(#m)"/>
+  <path class="arr-red" d="M 142 136 L 230 136" marker-end="url(#m-red)"/>
+  <text class="note-red" x="186" y="156">leaks!</text>
+
+  <text class="note" x="221" y="242">Making wal public for buffer exposes it to planner</text>
+
+  <!-- Panel 2: Sealed Subsystem Boundary -->
+  <rect class="panel" x="456" y="18" width="406" height="248"/>
+  <text class="hdr" x="472" y="42">2. SEALED SUBSYSTEM BOUNDARY</text>
+
+  <rect class="box" x="478" y="114" width="102" height="38"/>
+  <text class="lbl" x="529" y="138">planner</text>
+
+  <rect class="wall" x="646" y="58" width="194" height="158"/>
+  <text class="hdr" x="660" y="76">STORAGE SUBSYSTEM</text>
+
+  <rect class="box" x="664" y="86" width="158" height="34"/>
+  <text class="lbl" x="743" y="108">api (exported)</text>
+
+  <rect class="box-muted" x="664" y="130" width="158" height="32"/>
+  <text class="sub" x="743" y="150">wal (internal)</text>
+
+  <rect class="box-muted" x="664" y="170" width="158" height="32"/>
+  <text class="sub" x="743" y="190">buffer (internal)</text>
+
+  <path class="arr" d="M 580 124 L 660 104" marker-end="url(#m)"/>
+  <path class="arr-red" d="M 580 144 L 641 146"/>
+  <path stroke="#dc2626" stroke-width="1.8" fill="none" d="M 637 141 L 645 151 M 645 141 L 637 151"/>
+  <text class="note-red" x="612" y="166">blocked</text>
+
+  <text class="note" x="659" y="242">wal &amp; buffer collaborate freely inside the wall</text>
+</svg>

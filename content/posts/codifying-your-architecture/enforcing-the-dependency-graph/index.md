@@ -8,7 +8,7 @@ draft: false
 series: ["Codifying Your Architecture"]
 series_order: 3
 categories: ["Software Architecture"]
-tags: ["dependency-graph", "enforceable-architecture", "modularity", "blast-radius"]
+tags: ["dependency-graph", "enforceable-architecture", "modularity", "blast-radius", "fitness-functions", "archunit"]
 description: "Why compiler visibility stops at the module wall, and how to turn dependency direction and isolation invariants into automated build checks."
 featured_image: "featured.jpg"
 pillar: craft
@@ -31,7 +31,7 @@ Nothing broke local visibility and no private struct leaked. Instead, `planner`'
 
 Why was `storage` reaching back up into `planner`? Loading whole tables into memory just to discard rows was too slow. Pushing `FilterExpr` down to disk fixed the query speed in ten lines, and quietly tied both subsystems into a knot.
 
-That wasn't just an annoying test setup. It broke our **blast radius** and **cost of change** while every visibility rule stayed green. To protect decisions like that, we have to codify the codebase's **dependency graph**, turning dependency direction and isolation rules into automated build checks.
+That wasn't just an annoying test setup. It broke our **blast radius** and **cost of change** while every visibility rule stayed green. To protect decisions like that, we have to codify the codebase's **dependency graph**, turning dependency direction and isolation rules into automated build checks (what Thoughtworks popularized as [architectural fitness functions](https://www.thoughtworks.com/radar/techniques/architectural-fitness-function)).
 
 {{< note type="info" title="From the -ilities to Load-Bearing Decisions" >}}
 Why did we decide to keep `planner` independent of `storage` in the first place? Because of the [**"-ilities"** (our architectural drivers)]({{< ref "/posts/from-patterns-to-practice/deriving-your-drivers" >}}) we needed from the system: **modifiability** (swapping local disk storage for object storage next year without a rewrite) and **testability** (unit-testing `planner` without touching disk or network).
@@ -41,7 +41,9 @@ The `-ilities` are the requirements; the decision to keep `planner` decoupled fr
 
 ## Reading the Graph Before It Breaks
 
-Every box-and-arrow diagram we sketch for a system is really a wish about its **dependency graph**: which subsystems are allowed to rely on which. When we look at the real graph the codebase actually builds, we don't need to memorize academic metrics to spot a load-bearing wall about to crack. We only need to ask two things: *are volatile details pointing inward toward stable rules?* And *is a shared utility turning into a gravity well?*
+Every box-and-arrow diagram we sketch is really a wish about its **dependency graph**: which subsystems are allowed to rely on which. We don't need academic metrics to spot a load-bearing wall about to crack.
+
+Two questions are usually enough: *are volatile details pointing inward toward stable rules?* And *is a shared utility turning into a gravity well?*
 
 Every codebase has parts that rarely change (core business or query-planning rules) and parts that change on someone else's schedule (database drivers, HTTP clients, UI frameworks, cloud SDKs). Arrows should point from volatile adapters toward stable rules, never the other way around. When `planner` points at `storage`, every driver upgrade, async runtime shift, or schema tweak shakes `planner` too, even when query-planning rules haven't changed at all. That is how a low-level infrastructure change turns into a system-wide refactor.
 
@@ -63,13 +65,17 @@ A few weeks later, `planner` needs a small retry or metrics helper from `common`
 
 ### Invariant Leaks with Zero New Edges
 
-Even if we lock down every package and module edge, an invariant can still break without adding a single import. Say `planner` has to emit deterministic plan hashes so identical queries cache the same way on every node. Someone reaches for a standard hash map while serializing the plan. Not a single manifest or `import` line changed. Yet because standard hash maps randomize iteration order per process, the serialized bytes shift on every run and silently break determinism. To protect that invariant statically, the rule can't only inspect module edges; it has to ban the offending symbol or type itself (forcing an ordered map over a hash map).
+Even if we lock down every package and module edge, an invariant can still break without adding a single import. Say `planner` has to emit deterministic plan hashes so identical queries cache the same way on every node. We reach for a standard hash map while serializing the plan.
+
+Not a single manifest or `import` line changed. Yet because standard hash maps randomize iteration order per process, the serialized bytes shift on every run and silently break determinism. To protect that invariant statically, the rule can't only inspect module edges; it has to ban the offending symbol or type itself (forcing an ordered map over a hash map).
 
 {{< note type="log" title="Log · Akshara: Keeping the Kernel Pure" >}}
 In [Akshara](https://github.com/vijayanant/akshara), the `aadhaara` math kernel has to stay free of async runtimes and system I/O so every device computes bit-identical state hashes. Yet `aadhaara`'s own integration tests still need `tokio` to run async checks. Putting `tokio` in `[dependencies]` would leak an async runtime to every downstream crate three hops away, so `aadhaara` isolates `tokio` strictly inside `[dev-dependencies]`, keeping the production dependency graph pure.
 {{< /note >}}
 
-Now we know which decisions we're guarding (decoupled subsystems, isolated blast radius, and deterministic cores), expressed as three rules: no cycles, no forbidden transitive paths, and no banned side-effect or non-deterministic symbols inside pure modules. Next, we have to make the build enforce all three automatically.
+So we have three clear rules guarding those decisions: no cycles, no forbidden transitive paths, and no non-deterministic symbols inside pure modules.
+
+Now the real question: how do we make the build enforce them automatically?
 
 ## Turning Arrows into Build Checks
 
@@ -150,7 +156,7 @@ The practical fix is a **ratchet**. Instead of demanding zero violations immedia
 - If a PR introduces a **new** illegal edge, the build fails immediately.
 - If a PR touches old code and **removes** a violation, we update the baseline downward so the rule never slips backward.
 
-Most graph tools support this directly: ArchUnit ships `FreezingArchRule`, and Python's `import-linter` lets us maintain explicit `ignore_imports` lists that shrink over time.
+Most graph tools support this directly: [ArchUnit](https://www.archunit.org/) ships `FreezingArchRule`, and Python's [import-linter](https://import-linter.readthedocs.io/) lets us maintain explicit `ignore_imports` lists that shrink over time (in Rust, [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) enforces crate bans explicitly in `deny.toml`).
 
 {{< note type="log" title="Log · Akshara: Isolating an In-Flight Workspace Split" >}}
 When Akshara split its pure kernel (`aadhaara`) and client SDK (`akshara`) out of an older `core` crate, `relay` still carried legacy imports pointing to the old `sovereign_core` and `sovereign_wire` modules. Rather than weakening `aadhaara`'s zero-I/O purity rules or blocking work on `aadhaara` and `akshara`, the workspace `Cargo.toml` temporarily detached `relay` behind an explicit `# TODO` until its dependencies could be migrated. Containing that [deliberate debt]({{< ref "/posts/bad-code-is-not-tech-debt" >}}) kept the active graph clean while the migration finished.

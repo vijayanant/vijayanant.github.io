@@ -1,78 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="100%" height="auto">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 374" width="100%" height="auto">
   <defs>
     <style>
-      .bg { fill: #0d1117; }
-      .row { fill: #161b22; stroke: #30363d; stroke-width: 1; rx: 6; }
-      .gate { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 600; fill: #e6edf3; }
-      .sub { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #8b949e; }
-      .hdr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 600; fill: #8b949e; letter-spacing: 0.05em; }
-      .ok-box { fill: #0f1d18; stroke: #2ea043; stroke-width: 1; rx: 4; }
-      .err-box { fill: #1c1215; stroke: #da3633; stroke-width: 1; rx: 4; }
-      .ok-txt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #3fb950; }
-      .err-txt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #f85149; }
-      .esc { stroke: #6e7681; stroke-width: 1.5; fill: none; }
+      .canvas { fill: #fafafa; stroke: #e2e8f0; stroke-width: 1; rx: 6; }
+      .row { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1; rx: 5; }
+      .box { fill: #fafafa; stroke: #334155; stroke-width: 1.25; rx: 4; }
+      .box-red { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.25; rx: 4; }
+      .hdr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 600; fill: #64748b; letter-spacing: 0.05em; }
+      .gate { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; fill: #0f172a; }
+      .sub { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #64748b; }
+      .ok-txt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #334155; }
+      .err-txt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 600; fill: #dc2626; }
+      .esc { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 3 2; fill: none; }
     </style>
     <marker id="down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 8 5 L 0 9 z" fill="#6e7681"/>
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#94a3b8"/>
     </marker>
   </defs>
 
-  <rect class="bg" width="880" height="390" rx="8"/>
+  <rect class="canvas" width="880" height="374"/>
 
   <!-- Column Headers -->
-  <text class="hdr" x="38" y="28">GATE (CHEAPEST FIRST)</text>
+  <text class="hdr" x="34" y="28">GATE (CHEAPEST FIRST)</text>
   <text class="hdr" x="276" y="28">WHAT IT STOPS</text>
   <text class="hdr" x="562" y="28">BLIND SPOT (ESCALATE)</text>
 
   <!-- Row 1: Scope & Visibility -->
-  <rect class="row" x="24" y="40" width="832" height="54"/>
-  <text class="gate" x="38" y="64">1. Scope &amp; Visibility</text>
-  <text class="sub" x="38" y="81">Compile time, local</text>
-  <rect class="ok-box" x="276" y="50" width="262" height="34"/>
-  <text class="ok-txt" x="288" y="71">Reaching into private structs</text>
-  <rect class="err-box" x="562" y="50" width="278" height="34"/>
-  <text class="err-txt" x="574" y="71">Dependency direction (Instant.now())</text>
+  <rect class="row" x="18" y="40" width="844" height="50"/>
+  <text class="gate" x="34" y="61">1. Scope &amp; Visibility</text>
+  <text class="sub" x="34" y="78">Compile time, local</text>
+  <rect class="box" x="276" y="48" width="262" height="34"/>
+  <text class="ok-txt" x="288" y="69">Reaching into private structs</text>
+  <rect class="box-red" x="562" y="48" width="282" height="34"/>
+  <text class="err-txt" x="574" y="69">Dependency direction (Instant.now())</text>
 
-  <line class="esc" x1="701" y1="94" x2="701" y2="108" marker-end="url(#down)"/>
+  <line class="esc" x1="703" y1="90" x2="703" y2="104" marker-end="url(#down)"/>
 
   <!-- Row 2: Dependency Graph -->
-  <rect class="row" x="24" y="110" width="832" height="54"/>
-  <text class="gate" x="38" y="134">2. Dependency Graph</text>
-  <text class="sub" x="38" y="151">Build / CI graph</text>
-  <rect class="ok-box" x="276" y="120" width="262" height="34"/>
-  <text class="ok-txt" x="288" y="141">Clock / I/O edges in aadhaara</text>
-  <rect class="err-box" x="562" y="120" width="278" height="34"/>
-  <text class="err-txt" x="574" y="141">Wrong key role on an allowed edge</text>
+  <rect class="row" x="18" y="106" width="844" height="50"/>
+  <text class="gate" x="34" y="127">2. Dependency Graph</text>
+  <text class="sub" x="34" y="144">Build / CI graph</text>
+  <rect class="box" x="276" y="114" width="262" height="34"/>
+  <text class="ok-txt" x="288" y="135">Clock / I/O edges in aadhaara</text>
+  <rect class="box-red" x="562" y="114" width="282" height="34"/>
+  <text class="err-txt" x="574" y="135">Leaky types on an allowed edge</text>
 
-  <line class="esc" x1="701" y1="164" x2="701" y2="178" marker-end="url(#down)"/>
+  <line class="esc" x1="703" y1="156" x2="703" y2="170" marker-end="url(#down)"/>
 
   <!-- Row 3: Types & Wire Contracts -->
-  <rect class="row" x="24" y="180" width="832" height="54"/>
-  <text class="gate" x="38" y="204">3. Types &amp; Contracts</text>
-  <text class="sub" x="38" y="221">Compile time / schema</text>
-  <rect class="ok-box" x="276" y="190" width="262" height="34"/>
-  <text class="ok-txt" x="288" y="211">Invalid roles &amp; malformed wire data</text>
-  <rect class="err-box" x="562" y="190" width="278" height="34"/>
-  <text class="err-txt" x="574" y="211">Raw SQL hotfix skipping app code</text>
+  <rect class="row" x="18" y="172" width="844" height="50"/>
+  <text class="gate" x="34" y="193">3. Types &amp; Contracts</text>
+  <text class="sub" x="34" y="210">Compile time / schema</text>
+  <rect class="box" x="276" y="180" width="262" height="34"/>
+  <text class="ok-txt" x="288" y="201">Over-broad access &amp; malformed wire</text>
+  <rect class="box-red" x="562" y="180" width="282" height="34"/>
+  <text class="err-txt" x="574" y="201">Raw SQL hotfix skipping app code</text>
 
-  <line class="esc" x1="701" y1="234" x2="701" y2="248" marker-end="url(#down)"/>
+  <line class="esc" x1="703" y1="222" x2="703" y2="236" marker-end="url(#down)"/>
 
   <!-- Row 4: Runtime & DB Guards -->
-  <rect class="row" x="24" y="250" width="832" height="54"/>
-  <text class="gate" x="38" y="274">4. Runtime &amp; DB Guards</text>
-  <text class="sub" x="38" y="291">DB roles, triggers, checks</text>
-  <rect class="ok-box" x="276" y="260" width="262" height="34"/>
-  <text class="ok-txt" x="288" y="281">Direct table writes bypassing outbox</text>
-  <rect class="err-box" x="562" y="260" width="278" height="34"/>
-  <text class="err-txt" x="574" y="281">Rare concurrent fork interleavings</text>
+  <rect class="row" x="18" y="238" width="844" height="50"/>
+  <text class="gate" x="34" y="259">4. Runtime &amp; DB Guards</text>
+  <text class="sub" x="34" y="276">DB roles, triggers, checks</text>
+  <rect class="box" x="276" y="246" width="262" height="34"/>
+  <text class="ok-txt" x="288" y="267">Direct table writes bypassing outbox</text>
+  <rect class="box-red" x="562" y="246" width="282" height="34"/>
+  <text class="err-txt" x="574" y="267">Rare concurrent fork interleavings</text>
 
-  <line class="esc" x1="701" y1="304" x2="701" y2="318" marker-end="url(#down)"/>
+  <line class="esc" x1="703" y1="288" x2="703" y2="302" marker-end="url(#down)"/>
 
   <!-- Row 5: State-Machine Proofs -->
-  <rect class="row" x="24" y="320" width="832" height="54"/>
-  <text class="gate" x="38" y="344">5. State-Machine Proofs</text>
-  <text class="sub" x="38" y="361">Exhaustive model check</text>
-  <rect class="ok-box" x="276" y="330" width="262" height="34"/>
-  <text class="ok-txt" x="288" y="351">All reachable race &amp; fork schedules</text>
-  <text class="sub" x="562" y="351">Highest cost; reserve for core protocol rules</text>
+  <rect class="row" x="18" y="304" width="844" height="50"/>
+  <text class="gate" x="34" y="325">5. State-Machine Proofs</text>
+  <text class="sub" x="34" y="342">Exhaustive model check</text>
+  <rect class="box" x="276" y="312" width="262" height="34"/>
+  <text class="ok-txt" x="288" y="333">All reachable race &amp; fork schedules</text>
+  <text class="sub" x="574" y="333">Highest cost; core protocol rules only</text>
 </svg>
