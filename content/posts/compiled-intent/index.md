@@ -35,7 +35,7 @@ Because code syntax is blind to intent, and models given full documents don't ju
 
 ## 1. Syntax is Blind to Intent
 
-Typecheckers, compilers, and linters are great at verifying syntax, memory safety, and API signatures. But they cannot verify **intent**: the collective design rules, protocol invariants, non-negotiable boundaries, and architectural trade-offs that govern how a system is supposed to behave.
+Typecheckers, compilers, and linters are great at verifying syntax, memory safety, and API signatures—the static layers we explored in [Codifying Your Architecture]({{< ref "/series/codifying-your-architecture" >}}). But they cannot verify **intent**: the collective design rules, protocol invariants, non-negotiable boundaries, and architectural trade-offs that govern how a system is supposed to behave.
 
 Consider two real-world pull requests that look like textbook, production-grade engineering:
 
@@ -307,6 +307,6 @@ Don't stuff your context. Compile your intent.
 
 ---
 
-*(The complete methodology, statistical evaluation, and reproducible dataset are detailed in our technical report: [Compiled Intent: Enforcing Architectural Invariants for LLM Coding Agents (PDF)](https://github.com/vijayanant/compiled-intent-research/releases/latest/download/compiled-intent.pdf). The open-source Rust engine is available on [GitHub (compiled-intent)](https://github.com/vijayanant/compiled-intent), and the benchmark suite can be inspected in the [ArchEval repository](https://github.com/vijayanant/compiled-intent-research).)*
+*(This research was published through [LambdaMatters](https://lambdamatters.com). The complete methodology, statistical evaluation, and reproducible dataset are detailed in the [Compiled Intent report on LambdaMatters](https://lambdamatters.com/reports/compiled-intent/) ([PDF](https://github.com/vijayanant/compiled-intent-research/releases/latest/download/compiled-intent.pdf)). The open-source Rust engine is available on [GitHub (compiled-intent)](https://github.com/vijayanant/compiled-intent), and the benchmark suite can be inspected in the [ArchEval repository](https://github.com/vijayanant/compiled-intent-research).)*
 
 {{< newsletter type="simple" >}}
