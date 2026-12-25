@@ -1,8 +1,8 @@
 ---
 title: "Codifying Your Architecture"
-seo_title: "Codifying Architecture: Enforcing Design Patterns with Code Guardrails"
+seo_title: "Codifying Your Architecture: From Prose to Code Constraints"
 date: 2026-10-25
-description: "Stop treating architecture as a shared hallucination. Learn how to turn diagrams into enforceable physical constraints using Screaming Architecture and automated guardrails."
+description: "Turn load-bearing architectural decisions into machine-checked constraints using visibility rules, dependency graphs, types, contracts, and runtime guards."
 featured_image: "codifying-architecture-featured.jpg"
 status: "Ongoing"
 draft: false
