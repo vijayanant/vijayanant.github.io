@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" width="100%" height="auto">
+  <defs>
+    <style>
+      .canvas { fill: #fafafa; stroke: #e2e8f0; stroke-width: 1; rx: 6; }
+      .panel { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1; rx: 5; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 1.5; rx: 4; }
+      .box-red { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.2; rx: 3; }
+      .hdr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; fill: #64748b; letter-spacing: 0.04em; }
+      .lbl { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; fill: #0f172a; text-anchor: middle; }
+      .sub { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .note { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #64748b; text-anchor: middle; }
+      .note-red { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 600; fill: #dc2626; text-anchor: middle; }
+      .arr { stroke: #475569; stroke-width: 1.5; fill: none; }
+      .arr-red { stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+      .div { stroke: #e2e8f0; stroke-width: 1; }
+    </style>
+    <marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="m-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect class="canvas" width="880" height="310"/>
+
+  <!-- Panel 1: Shared Surface -->
+  <rect class="panel" x="18" y="18" width="406" height="274"/>
+  <text class="hdr" x="34" y="42">1. ONE SHARED SURFACE</text>
+
+  <rect class="box" x="40" y="72" width="104" height="36"/>
+  <text class="lbl" x="92" y="95">planner</text>
+
+  <rect class="box" x="40" y="198" width="104" height="36"/>
+  <text class="lbl" x="92" y="221">executor</text>
+
+  <rect class="box" x="218" y="66" width="184" height="174"/>
+  <text class="lbl" x="310" y="88">TableHandle</text>
+  <line class="div" x1="226" y1="98" x2="394" y2="98"/>
+  <text class="sub" x="310" y="118">schema(name)</text>
+  <text class="sub" x="310" y="135">table_stats(name)</text>
+  <rect class="box-red" x="230" y="152" width="160" height="74"/>
+  <text class="sub" x="310" y="172">read_rows(...)</text>
+  <text class="note-red" x="310" y="191">write_rows(...)</text>
+  <text class="note-red" x="310" y="210">drop_table(...)</text>
+
+  <path class="arr" d="M 144 90 L 216 90" marker-end="url(#m)"/>
+  <path class="arr" d="M 144 216 L 216 216" marker-end="url(#m)"/>
+  <path class="arr-red" d="M 110 108 C 130 162, 165 186, 228 192" marker-end="url(#m-red)"/>
+  <text class="note-red" x="150" y="154">legal arrow,</text>
+  <text class="note-red" x="150" y="168">illegal write</text>
+
+  <text class="note" x="221" y="274">Dependency graph is green; mutation still leaks</text>
+
+  <!-- Panel 2: Split Capabilities -->
+  <rect class="panel" x="456" y="18" width="406" height="274"/>
+  <text class="hdr" x="472" y="42">2. SPLIT CAPABILITIES &amp; PROOF</text>
+
+  <rect class="box" x="478" y="68" width="104" height="36"/>
+  <text class="lbl" x="530" y="91">planner</text>
+
+  <rect class="box" x="646" y="60" width="194" height="62"/>
+  <text class="lbl" x="743" y="82">SchemaView</text>
+  <text class="sub" x="743" y="100">schema() / table_stats()</text>
+
+  <rect class="box" x="478" y="132" width="104" height="32"/>
+  <text class="lbl" x="530" y="152">resolver</text>
+
+  <rect class="box" x="478" y="198" width="104" height="36"/>
+  <text class="lbl" x="530" y="221">executor</text>
+
+  <rect class="box" x="646" y="162" width="194" height="82"/>
+  <text class="lbl" x="743" y="184">ReadWriteSession</text>
+  <text class="sub" x="743" y="203">read_rows(...)</text>
+  <text class="sub" x="743" y="220">write_rows(...)</text>
+  <text class="sub" x="743" y="237">drop_table(...)</text>
+
+  <path class="arr" d="M 582 86 L 644 86" marker-end="url(#m)"/>
+  <path class="arr" d="M 530 104 L 530 130" marker-end="url(#m)"/>
+  <path class="arr" d="M 530 164 L 530 196" marker-end="url(#m)"/>
+  <text class="sub" x="588" y="183">ResolvedPlan</text>
+  <path class="arr" d="M 582 216 L 644 216" marker-end="url(#m)"/>
+
+  <text class="note" x="659" y="274">SchemaView has no write surface; ResolvedPlan required</text>
+</svg>

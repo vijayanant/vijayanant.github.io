@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 280" width="100%" height="auto">
+  <defs>
+    <style>
+      .canvas { fill: #fafafa; stroke: #e2e8f0; stroke-width: 1; rx: 6; }
+      .panel { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1; rx: 5; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 1.5; rx: 4; }
+      .box-muted { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.25; rx: 4; }
+      .box-red { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.3; rx: 4; }
+      .hdr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; fill: #64748b; letter-spacing: 0.04em; }
+      .lbl { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; fill: #0f172a; text-anchor: middle; }
+      .lbl-muted { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; fill: #64748b; text-anchor: middle; }
+      .sub { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .note { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #64748b; text-anchor: middle; }
+      .note-red { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 600; fill: #dc2626; text-anchor: middle; }
+      .arr { stroke: #475569; stroke-width: 1.5; fill: none; }
+      .arr-red { stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+    </style>
+    <marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="m-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect class="canvas" width="880" height="280"/>
+
+  <!-- Panel 1: Default Method Override -->
+  <rect class="panel" x="18" y="18" width="406" height="244"/>
+  <text class="hdr" x="34" y="42">1. DEFAULT METHOD ON BACKEND</text>
+
+  <rect class="box" x="116" y="64" width="210" height="54"/>
+  <text class="lbl" x="221" y="85">StorageBackend</text>
+  <text class="sub" x="221" y="104">put_record() · put_bytes()</text>
+
+  <rect class="box-muted" x="36" y="168" width="106" height="44"/>
+  <text class="lbl-muted" x="89" y="187">DiskStore</text>
+  <text class="note" x="89" y="203">default</text>
+
+  <rect class="box-red" x="168" y="168" width="106" height="44"/>
+  <text class="lbl" x="221" y="187">S3Store</text>
+  <text class="note-red" x="221" y="203">overrides!</text>
+
+  <rect class="box-muted" x="300" y="168" width="106" height="44"/>
+  <text class="lbl-muted" x="353" y="187">MemoryStore</text>
+  <text class="note" x="353" y="203">default</text>
+
+  <line class="arr" x1="89" y1="168" x2="176" y2="120" marker-end="url(#m)"/>
+  <line class="arr-red" x1="221" y1="168" x2="221" y2="122" marker-end="url(#m-red)"/>
+  <line class="arr" x1="353" y1="168" x2="266" y2="120" marker-end="url(#m)"/>
+
+  <rect fill="#ffffff" x="172" y="136" width="98" height="16"/>
+  <text class="note-red" x="221" y="148">bypasses codec</text>
+  <text class="note" x="221" y="242">Any adapter can override put_record()</text>
+
+  <!-- Panel 2: Sealed Wrapper -->
+  <rect class="panel" x="456" y="18" width="406" height="244"/>
+  <text class="hdr" x="472" y="42">2. WRAPPER OWNS CANONICAL ENCODING</text>
+
+  <rect class="box" x="480" y="64" width="166" height="54"/>
+  <text class="lbl" x="563" y="85">RecordStore</text>
+  <text class="sub" x="563" y="104">canonical_encode()</text>
+
+  <rect class="box" x="692" y="64" width="146" height="54"/>
+  <text class="lbl" x="765" y="85">RawStore</text>
+  <text class="sub" x="765" y="104">put/get_bytes()</text>
+
+  <line class="arr" x1="646" y1="91" x2="688" y2="91" marker-end="url(#m)"/>
+
+  <rect class="box-muted" x="476" y="168" width="106" height="44"/>
+  <text class="lbl-muted" x="529" y="187">DiskStore</text>
+  <text class="note" x="529" y="203">raw bytes</text>
+
+  <rect class="box-muted" x="606" y="168" width="106" height="44"/>
+  <text class="lbl-muted" x="659" y="187">S3Store</text>
+  <text class="note" x="659" y="203">raw bytes</text>
+
+  <rect class="box-muted" x="736" y="168" width="106" height="44"/>
+  <text class="lbl-muted" x="789" y="187">MemoryStore</text>
+  <text class="note" x="789" y="203">raw bytes</text>
+
+  <line class="arr" x1="529" y1="168" x2="725" y2="120" marker-end="url(#m)"/>
+  <line class="arr" x1="659" y1="168" x2="752" y2="120" marker-end="url(#m)"/>
+  <line class="arr" x1="789" y1="168" x2="778" y2="120" marker-end="url(#m)"/>
+
+  <text class="note" x="659" y="242">One codec; adapters only move raw bytes</text>
+</svg>
